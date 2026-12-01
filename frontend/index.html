@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kamus Indonesia–Batak Toba</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="ulos" id="ulos" aria-hidden="true"></div>
+    <header class="wrap">
+      <h1>Kamus Indonesia–Batak Toba</h1>
+      <p class="lede">Ketik satu kata untuk melihat padanannya.</p>
+    </header>
+    <main class="wrap">
+      <div class="search" role="search">
+        <label for="q" class="sr">Kata yang dicari</label>
+        <input
+          id="q"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Coba: horas, ulos, gondang"
+          role="combobox"
+          aria-controls="suggest"
+          aria-expanded="false"
+          aria-autocomplete="list"
+        />
+        <ul id="suggest" role="listbox" hidden></ul>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite">
+        Ketik sebuah kata untuk mulai mencari.
+      </p>
+      <article id="entry" class="entry" hidden>
+        <h2 class="word" id="e-key"></h2>
+        <p class="meta" id="e-class"></p>
+        <p class="trans" id="e-trans"></p>
+        <p class="example" id="e-example"></p>
+      </article>
+    </main>
+    <div
+      id="gimmick"
+      class="gimmick"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-label="Budaya Batak Toba"
+    >
+      <figure>
+        <img id="g-img" alt="" />
+        <figcaption id="g-cap"></figcaption>
+      </figure>
+      <button id="g-close" type="button">Tutup</button>
+    </div>
+    <!-- Jonas: tambahkan api.js dan gimmick.js di sini, sebelum ui.js tidak wajib; ui.js hanya memakai event & window.UI -->
+    <script src="js/ui.js"></script>
+  </body>
+</html>
