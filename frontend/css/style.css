@@ -5,8 +5,8 @@
   --wine: #6e101c;
   --muted: #6a5f5b;
   --line: #e3dcd4;
-  --serif: "Fraunces", Georgia, serif;
-  --sans: "DM Sans", system-ui, sans-serif;
+  --serif: "Zilla Slab", Rockwell, Georgia, serif;
+  --sans: "Atkinson Hyperlegible", system-ui, sans-serif;
 }
 * {
   box-sizing: border-box;
@@ -232,7 +232,7 @@ h1 {
 }
 #suggest li[aria-selected="true"] {
   color: var(--red);
-  font-weight: 500;
+  font-weight: 700;
   padding-left: 0.75rem;
   box-shadow: inset 3px 0 0 var(--red);
 }
@@ -249,7 +249,7 @@ h1 {
   margin-right: 0.25rem;
 }
 .chips button {
-  font: 500 0.95rem var(--sans);
+  font: 700 0.9rem var(--sans);
   color: inherit;
   background: transparent;
   border: 1.5px solid var(--ink);
@@ -321,7 +321,7 @@ h1 {
 }
 .tag {
   display: inline-block;
-  font: 500 0.8rem var(--sans);
+  font: 700 0.8rem var(--sans);
   color: var(--paper);
   background: var(--red);
   padding: 0.1rem 0.6rem;
@@ -382,7 +382,7 @@ h1 {
   }
 }
 #g-close {
-  font: 500 1rem var(--sans);
+  font: 700 1rem var(--sans);
   color: var(--paper);
   background: transparent;
   border: 2px solid var(--paper);
