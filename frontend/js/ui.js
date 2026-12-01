@@ -1,5 +1,6 @@
 // ui.js — lapisan tampilan (Anin). Tidak memanggil API sendiri.
-// Jonas: dengarkan event 'kamus:input' / 'kamus:submit', lalu panggil fungsi window.UI di bawah.
+// Jonas: dengarkan 'kamus:input', 'kamus:submit', 'kamus:direction' (detail berisi { q, dir }), lalu panggil window.UI.
+// dir = 'id-bt' (Indonesia → Batak Toba) atau 'bt-id' (Batak Toba → Indonesia).
 (() => {
   const $ = (id) => document.getElementById(id);
   const q = $("q"),
@@ -10,8 +11,22 @@
     gim = $("gimmick"),
     gImg = $("g-img"),
     gCap = $("g-cap");
+  const LANG = {
+    "id-bt": ["Indonesia", "Batak Toba"],
+    "bt-id": ["Batak Toba", "Indonesia"],
+  };
+  const HINT = {
+    "id-bt": "Ketik kata Indonesia…",
+    "bt-id": "Ketik kata Batak Toba…",
+  };
+  const TRY = {
+    "id-bt": ["selamat", "kain adat", "musik tradisional", "tarian adat"],
+    "bt-id": ["horas", "ulos", "gondang", "tortor"],
+  };
+  const IDLE = "Ketik sebuah kata untuk mulai mencari.";
   let items = [],
-    active = -1;
+    active = -1,
+    dir = "id-bt";
 
   const emit = (name, detail) =>
     document.dispatchEvent(new CustomEvent(name, { detail }));
@@ -19,6 +34,10 @@
     el.classList.remove("in");
     void el.offsetWidth;
     el.classList.add("in");
+  };
+  const submit = () => {
+    showSuggestions([]);
+    emit("kamus:submit", { q: q.value, dir });
   };
 
   // Tampilan
@@ -37,6 +56,7 @@
     status.textContent = "";
     $("e-key").textContent = d.key;
     $("e-class").textContent = d.kelas || "";
+    $("e-lang").textContent = LANG[dir][1];
     $("e-trans").textContent = d.translation;
     $("e-example").textContent = d.contoh || "";
     entry.hidden = false;
@@ -84,11 +104,47 @@
     emit("kamus:gimmick-close");
   }
 
+  // Contoh kata (chip) mengikuti arah terjemahan
+  function renderChips() {
+    const box = $("chips"),
+      label = document.createElement("span");
+    label.textContent = "Coba kata ini:";
+    box.replaceChildren(
+      label,
+      ...TRY[dir].map((w) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = w;
+        b.addEventListener("click", () => {
+          q.value = w;
+          submit();
+        });
+        return b;
+      }),
+    );
+  }
+
+  // Tombol tukar arah
+  function swap() {
+    dir = dir === "id-bt" ? "bt-id" : "id-bt";
+    $("swap").dataset.dir = dir;
+    $("lang-from").textContent = LANG[dir][0];
+    $("lang-to").textContent = LANG[dir][1];
+    replay($("dir"));
+    q.placeholder = HINT[dir];
+    renderChips();
+    showSuggestions([]);
+    emit("kamus:direction", { q: q.value, dir });
+    q.value.trim()
+      ? emit("kamus:submit", { q: q.value, dir })
+      : showMessage(IDLE);
+    q.focus();
+  }
+
   // Interaksi
   function pick(i) {
     q.value = items[i];
-    showSuggestions([]);
-    emit("kamus:submit", { q: q.value });
+    submit();
   }
   function mark(i) {
     [...list.children].forEach((li, n) =>
@@ -99,7 +155,7 @@
       ? q.removeAttribute("aria-activedescendant")
       : q.setAttribute("aria-activedescendant", "opt" + i);
   }
-  q.addEventListener("input", () => emit("kamus:input", { q: q.value }));
+  q.addEventListener("input", () => emit("kamus:input", { q: q.value, dir }));
   q.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" && items.length) {
       e.preventDefault();
@@ -109,11 +165,10 @@
       mark((active - 1 + items.length) % items.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      active >= 0
-        ? pick(active)
-        : (showSuggestions([]), emit("kamus:submit", { q: q.value }));
+      active >= 0 ? pick(active) : submit();
     } else if (e.key === "Escape") showSuggestions([]);
   });
+  $("swap").addEventListener("click", swap);
   $("g-close").addEventListener("click", closeGimmick);
   gim.addEventListener("click", (e) => {
     if (e.target === gim) closeGimmick();
@@ -121,6 +176,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !gim.hidden) closeGimmick();
   });
+  renderChips();
 
   window.UI = {
     setLoading,
@@ -131,41 +187,43 @@
     closeGimmick,
   };
 
-  // Mode demo (hanya untuk pratinjau): buka index.html?demo — dihapus saat api.js Jonas terpasang.
+  // Mode demo (hanya untuk pratinjau): buka index.html?demo — hapus blok ini saat api.js Jonas terpasang.
   if (new URLSearchParams(location.search).has("demo")) {
-    const D = {
-      horas: { key: "horas", translation: "selamat", kelas: "seruan" },
-      ulos: { key: "ulos", translation: "kain adat", kelas: "nomina" },
-      gondang: {
-        key: "gondang",
-        translation: "musik tradisional",
-        kelas: "nomina",
-      },
-      tortor: { key: "tortor", translation: "tarian adat", kelas: "nomina" },
-    };
+    const P = [
+      ["horas", "selamat", "seruan"],
+      ["ulos", "kain adat", "nomina"],
+      ["gondang", "musik tradisional", "nomina"],
+      ["tortor", "tarian adat", "nomina"],
+    ];
+    const col = (d) => (d === "id-bt" ? 1 : 0); // kolom kata yang dicari
     let t;
     document.addEventListener("kamus:input", (e) => {
       clearTimeout(t);
       const v = e.detail.q.trim().toLowerCase();
       if (!v) {
         showSuggestions([]);
-        showMessage("Ketik sebuah kata untuk mulai mencari.");
+        showMessage(IDLE);
         return;
       }
       t = setTimeout(
-        () => showSuggestions(Object.keys(D).filter((k) => k.startsWith(v))),
+        () =>
+          showSuggestions(
+            P.map((p) => p[col(e.detail.dir)]).filter((w) => w.startsWith(v)),
+          ),
         280,
       );
     });
     document.addEventListener("kamus:submit", (e) => {
       const raw = e.detail.q.trim(),
-        v = raw.toLowerCase();
+        v = raw.toLowerCase(),
+        c = col(e.detail.dir);
       if (!v) return;
       setLoading(true);
       setTimeout(() => {
         setLoading(false);
-        D[v]
-          ? showEntry(D[v])
+        const p = P.find((x) => x[c] === v);
+        p
+          ? showEntry({ key: raw, translation: p[1 - c], kelas: p[2] })
           : showMessage(
               `“${raw}” belum ada di kamus. Periksa ejaan atau coba kata lain.`,
             );

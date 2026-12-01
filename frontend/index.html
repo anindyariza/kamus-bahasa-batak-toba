@@ -13,20 +13,47 @@
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <div class="ulos" id="ulos" aria-hidden="true"></div>
-    <header class="wrap">
-      <h1>Kamus Indonesia–Batak Toba</h1>
-      <p class="lede">Ketik satu kata untuk melihat padanannya.</p>
+    <header class="hero">
+      <div class="wrap">
+        <h1>Kamus Batak Toba</h1>
+        <p class="lede">
+          Terjemahkan dua arah: Indonesia ke Batak Toba, atau sebaliknya.
+        </p>
+      </div>
+      <div class="ulos" id="ulos" aria-hidden="true"></div>
     </header>
     <main class="wrap">
-      <div class="search" role="search">
+      <div class="plate" role="search">
+        <div class="dir" id="dir">
+          <span class="lang" id="lang-from">Indonesia</span>
+          <button
+            id="swap"
+            type="button"
+            data-dir="id-bt"
+            aria-label="Tukar arah terjemahan"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="square"
+              aria-hidden="true"
+            >
+              <path d="M4 8h15m0 0-4-4m4 4-4 4M20 16H5m0 0 4-4m-4 4 4 4" />
+            </svg>
+          </button>
+          <span class="lang" id="lang-to">Batak Toba</span>
+        </div>
         <label for="q" class="sr">Kata yang dicari</label>
         <input
           id="q"
           type="search"
           autocomplete="off"
           spellcheck="false"
-          placeholder="Coba: horas, ulos, gondang"
+          placeholder="Ketik kata Indonesia…"
           role="combobox"
           aria-controls="suggest"
           aria-expanded="false"
@@ -34,16 +61,20 @@
         />
         <ul id="suggest" role="listbox" hidden></ul>
       </div>
+      <div class="chips" id="chips"></div>
       <p id="status" class="status" role="status" aria-live="polite">
         Ketik sebuah kata untuk mulai mencari.
       </p>
       <article id="entry" class="entry" hidden>
         <h2 class="word" id="e-key"></h2>
         <p class="meta" id="e-class"></p>
-        <p class="trans" id="e-trans"></p>
+        <p class="trans">
+          <span class="tag" id="e-lang"></span><span id="e-trans"></span>
+        </p>
         <p class="example" id="e-example"></p>
       </article>
     </main>
+    <footer class="ulos foot" aria-hidden="true"></footer>
     <div
       id="gimmick"
       class="gimmick"
@@ -58,7 +89,7 @@
       </figure>
       <button id="g-close" type="button">Tutup</button>
     </div>
-    <!-- Jonas: tambahkan api.js dan gimmick.js di sini, sebelum ui.js tidak wajib; ui.js hanya memakai event & window.UI -->
+    <!-- Jonas: pasang api.js dan gimmick.js di sini; ui.js hanya memakai event & window.UI -->
     <script src="js/ui.js"></script>
   </body>
 </html>
