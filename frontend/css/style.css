@@ -1,8 +1,8 @@
 :root {
   --paper: #fbf9f6;
   --ink: #1c1516;
-  --red: #a31d2b;
-  --wine: #6e101c;
+  --red: #b5173f;
+  --wine: #8a1038;
   --muted: #6a5f5b;
   --line: #e3dcd4;
   --serif: "Zilla Slab", Rockwell, Georgia, serif;
@@ -92,20 +92,18 @@ h1 {
   color: rgba(251, 249, 246, 0.85);
 }
 
-/* Pita ulos: identitas visual + indikator loading (kelas .weaving) */
+/* Pita ulos (SVG inline): garis titik, berlian warna-warni, dan zigzag di atas kain marun. .weaving = loading */
 .ulos {
-  height: 48px;
+  height: 68px;
   position: relative;
   overflow: hidden;
-  border-block: 6px solid var(--red);
-  box-shadow:
-    inset 0 2px 0 var(--paper),
-    inset 0 -2px 0 var(--paper);
-  background:
-    linear-gradient(135deg, var(--ink) 25%, transparent 25%) -9px 0/18px 18px,
-    linear-gradient(225deg, var(--ink) 25%, transparent 25%) -9px 0/18px 18px,
-    linear-gradient(315deg, var(--ink) 25%, transparent 25%) 0 0/18px 18px,
-    linear-gradient(45deg, var(--ink) 25%, var(--red) 25%) 0 0/18px 18px;
+  background: var(--wine);
+}
+.ulos svg {
+  display: block;
+}
+.ulos.weaving rect {
+  animation: weave 0.9s linear infinite;
 }
 .ulos::after {
   content: "";
@@ -116,13 +114,10 @@ h1 {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(251, 249, 246, 0.7),
+    rgba(251, 249, 246, 0.4),
     transparent
   );
   transform: translateX(-100%);
-}
-.ulos.weaving {
-  animation: weave 0.7s linear infinite;
 }
 .ulos.weaving::after {
   opacity: 1;
@@ -133,11 +128,7 @@ h1 {
 }
 @keyframes weave {
   to {
-    background-position:
-      9px 0,
-      9px 0,
-      18px 0,
-      18px 0;
+    transform: translateX(-96px);
   }
 }
 @keyframes shuttle {
