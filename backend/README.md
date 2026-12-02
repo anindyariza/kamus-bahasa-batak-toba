@@ -35,7 +35,7 @@ cmake --build build
 ./build/kamus-server
 ```
 
-Jalankan CMake dari root repo. Jika anggota tim memakai generator berbeda, gunakan folder build berbeda, misalnya `build-mingw` dan `build-vs`, karena CMake menyimpan pilihan generator pada folder build. Secara default server berjalan di `http://127.0.0.1:8080`, membaca `data/kosakata_bahasa_batak_toba.csv`, dan menyajikan file dari folder `frontend/`. Jalankan dari root repo agar path data dan frontend ditemukan.
+Jalankan CMake dari root repo. Jika anggota tim memakai generator berbeda, gunakan folder build berbeda, misalnya `build-mingw` dan `build-vs`, karena CMake menyimpan pilihan generator pada folder build. Secara default server berjalan di `http://127.0.0.1:8080`, membaca `data/toba_batak_dengan_keterangan-v2.csv`, dan menyajikan file dari folder `frontend/`. Jalankan dari root repo agar path data dan frontend ditemukan.
 
 Untuk menjalankan tes struktur data dan kamus:
 
