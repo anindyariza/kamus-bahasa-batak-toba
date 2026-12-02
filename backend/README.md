@@ -70,6 +70,14 @@ Sukses (`200`), bentuknya langsung cocok untuk `window.UI.showEntry`:
 {"key":"horas","translation":"...","kelas":"...","contoh":"","artiAlternatif":[],"jenisEntri":"...","halaman":1}
 ```
 
+Entri `tulang` (termasuk hasil pencarian dua arah seperti `paman`) juga
+menyertakan metadata `gimmick` berisi URL gambar, audio, dan keterangan. Frontend
+menggunakan metadata ini untuk membuka modal dan memutar audio.
+
+```json
+{"key":"tulang","translation":"...","kelas":"...","contoh":"","gimmick":{"foto":"/assets/easter_eggs/images/tulang.svg","audio":"/assets/easter_eggs/audio/tulang.mp3","keterangan":"Tulang — panggilan untuk paman dalam keluarga Batak Toba."}}
+```
+
 Tidak ditemukan: `404 {"error":"Kosakata tidak ditemukan"}`. Parameter tidak valid: `400 {"error":"..."}`.
 
 ### `GET /api/suggest?q=ho&dir=bt-id&limit=6`

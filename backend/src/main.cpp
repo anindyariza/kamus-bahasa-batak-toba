@@ -28,7 +28,7 @@ std::string getDirection(const httplib::Request& request) {
 
 json entryJson(const EntryView& view) {
     const DictionaryEntry& entry = *view.entry;
-    return {
+    json result = {
         {"key", view.key},
         {"translation", view.translation},
         {"kelas", view.part_of_speech},
@@ -37,6 +37,19 @@ json entryJson(const EntryView& view) {
         {"jenisEntri", entry.jenis_entri},
         {"halaman", entry.halaman}
     };
+
+    // Media yang tersedia di frontend saat ini cocok untuk entri "tulang".
+    // Bandingkan kata sumber maupun terjemahan agar gimmick tampil di dua arah.
+    const std::string key = normalize(view.key);
+    const std::string translation = normalize(view.translation);
+    if (key == "tulang" || translation == "tulang") {
+        result["gimmick"] = {
+            {"foto", "/assets/easter_eggs/images/tulang.svg"},
+            {"audio", "/assets/easter_eggs/audio/tulang.mp3"},
+            {"keterangan", "Tulang — panggilan untuk paman dalam keluarga Batak Toba."}
+        };
+    }
+    return result;
 }
 
 void jsonResponse(httplib::Response& response, int status, const json& body) {

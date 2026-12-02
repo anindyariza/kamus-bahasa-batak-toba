@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-labelledby="title desc">
+  <title id="title">Tulang dalam keluarga Batak Toba</title>
+  <desc id="desc">Ilustrasi dekoratif bernuansa ulos dengan sapaan Tulang.</desc>
+  <defs>
+    <pattern id="weave" width="72" height="72" patternUnits="userSpaceOnUse">
+      <rect width="72" height="72" fill="#711f32" />
+      <path d="M0 8h72M0 36h72M0 64h72" stroke="#f6cba8" stroke-width="2" stroke-dasharray="3 5" />
+      <path d="M18 12l12 12-12 12L6 24zm36 0 12 12-12 12-12-12z" fill="#ee6f66" />
+      <path d="M0 54 18 42l18 12 18-12 18 12" fill="none" stroke="#f8d58c" stroke-width="3" />
+    </pattern>
+    <linearGradient id="paper" x2="0" y2="1">
+      <stop stop-color="#fff8ec" />
+      <stop offset="1" stop-color="#f2dfc4" />
+    </linearGradient>
+  </defs>
+  <rect width="900" height="600" fill="url(#weave)" />
+  <rect x="72" y="62" width="756" height="476" rx="28" fill="url(#paper)" stroke="#4b1827" stroke-width="8" />
+  <circle cx="450" cy="235" r="92" fill="#e9a77c" />
+  <path d="M358 226c8-87 174-114 190-2-40-27-137-29-190 2" fill="#33242a" />
+  <path d="M330 430c7-107 66-150 120-150s113 43 120 150" fill="#315d57" />
+  <path d="M352 365h196v34H352z" fill="url(#weave)" />
+  <text x="450" y="492" text-anchor="middle" font-family="Georgia,serif" font-size="54" font-weight="700" fill="#4b1827">TULANG</text>
+</svg>
