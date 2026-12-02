@@ -1,7 +1,6 @@
 #include "../include/rbt.hpp"
 #include "../include/csv_parser.hpp"
 #include <iostream>
-#include <algorithm>
 
 int main() {
     RedBlackTree batakToIndoRbt;
@@ -16,30 +15,33 @@ int main() {
     }
 
     for (const auto& entry : entries) {
-        std::string translation = entry.arti_indonesia;
-        if (!entry.arti_batak.empty()) {
-            translation = entry.arti_batak[0];
-        }
+        // Batak -> Indo tree
+        batakToIndoRbt.insert(
+            entry.entri, entry.lema_pokok, entry.entri, entry.jenis_entri,
+            entry.kelas_kata, entry.keterangan_kelas_kata, entry.arti_indonesia,
+            entry.arti_batak, entry.jumlah_arti, entry.halaman
+        );
         
-        // Batak -> Indo
-        batakToIndoRbt.insert(entry.entri, translation, entry.kelas_kata);
-        
-        // Indo -> Batak
-        indToBatakRbt.insert(translation, entry.entri, entry.kelas_kata);
+        // Indo -> Batak tree (key is arti_indonesia)
+        indToBatakRbt.insert(
+            entry.arti_indonesia, entry.lema_pokok, entry.entri, entry.jenis_entri,
+            entry.kelas_kata, entry.keterangan_kelas_kata, entry.arti_indonesia,
+            entry.arti_batak, entry.jumlah_arti, entry.halaman
+        );
     }
 
-    std::cout << "Successfully loaded " << entries.size() << " entries into RBTs." << std::endl;
+    std::cout << "Successfully loaded " << entries.size() << " entries into bidirectional RBTs." << std::endl;
 
-    std::cout << "\nTesting Search ('horas' -> Indo):" << std::endl;
+    std::cout << "\nTesting Search ('horas' [Batak -> Indo]):" << std::endl;
     Node* res1 = batakToIndoRbt.search("horas");
     if (!batakToIndoRbt.isNil(res1)) {
-        std::cout << "Found: " << res1->key << " -> " << res1->translation << std::endl;
+        std::cout << "Entri: " << res1->entri << " | Arti: " << res1->arti_indonesia << " | Kelas: " << res1->kelas_kata << std::endl;
     }
 
-    std::cout << "\nTesting Search ('air' -> Batak):" << std::endl;
-    Node* res2 = indToBatakRbt.search("air");
-    if (!indToBatakRbt.isNil(res2)) {
-        std::cout << "Found: " << res2->key << " -> " << res2->translation << std::endl;
+    std::cout << "\nTesting Prefix Search ('ba' [Batak prefix]):" << std::endl;
+    std::vector<Node*> prefixRes = batakToIndoRbt.prefixSearch("ba");
+    for (size_t i = 0; i < std::min((size_t)5, prefixRes.size()); ++i) {
+        std::cout << "- " << prefixRes[i]->entri << " (" << prefixRes[i]->arti_indonesia << ")" << std::endl;
     }
 
     return 0;
