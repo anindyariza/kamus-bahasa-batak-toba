@@ -20,8 +20,8 @@
     "bt-id": "Ketik kata Batak Toba…",
   };
   const TRY = {
-    "id-bt": ["selamat", "kain adat", "musik tradisional", "tarian adat"],
-    "bt-id": ["horas", "ulos", "gondang", "tortor"],
+    "id-bt": ["air", "apa", "ayah", "melawan"],
+    "bt-id": ["aek", "aha", "amang", "horas"],
   };
   const IDLE = "Ketik sebuah kata untuk mulai mencari.";
   let items = [],
@@ -187,7 +187,7 @@
     closeGimmick,
   };
 
-  // Mode demo (hanya untuk pratinjau): buka index.html?demo — hapus blok ini saat api.js Jonas terpasang.
+  // Mode demo hanya aktif bila diminta eksplisit dengan ?demo.
   if (new URLSearchParams(location.search).has("demo")) {
     const P = [
       ["horas", "selamat", "seruan"],

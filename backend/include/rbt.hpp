@@ -1,6 +1,7 @@
 #ifndef RBT_HPP
 #define RBT_HPP
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -13,25 +14,19 @@ struct GimmickData {
 };
 
 struct Node {
-    std::string key;              // Search key (Batak word or Indo meaning)
-    std::string lema_pokok;       // Lema pokok
-    std::string entri;            // Entri asli
-    std::string jenis_entri;      // lema_pokok / turunan
-    std::string kelas_kata;       // n, v, a, pron, num, adv
-    std::string keterangan_kelas_kata; // nomina, verba, dll
-    std::string arti_indonesia;   // Arti dalam bahasa Indonesia
-    std::vector<std::string> arti_alternatif; // arti_1, arti_2, dll
-    int jumlah_arti;
-    int halaman;
-    GimmickData gimmick;
+    std::string key;              // Primary key (search term)
+    std::string translation;      // Target translation
+    std::string part_of_speech;   // Kelas kata (n, v, adj, dll)
+    std::vector<std::string> examples; // Contoh kalimat
+    GimmickData gimmick;          // Metadata easter egg
+    std::vector<std::size_t> payloads; // Indices into Dictionary entries
 
     Color color;
     Node *parent, *left, *right;
 
-    Node(std::string k, std::string lema, std::string ent, std::string jenis, std::string pos, std::string pos_ket, std::string arti_indo, std::vector<std::string> arti_alt, int jml_arti, int hal)
-        : key(k), lema_pokok(lema), entri(ent), jenis_entri(jenis), kelas_kata(pos), keterangan_kelas_kata(pos_ket),
-          arti_indonesia(arti_indo), arti_alternatif(arti_alt), jumlah_arti(jml_arti), halaman(hal),
-          color(RED), parent(nullptr), left(nullptr), right(nullptr) {}
+    Node(std::string k, std::string t, std::string pos = "")
+        : key(k), translation(t), part_of_speech(pos), color(RED),
+          parent(nullptr), left(nullptr), right(nullptr) {}
 };
 
 class RedBlackTree {
@@ -42,15 +37,25 @@ private:
     void rotateLeft(Node *x);
     void rotateRight(Node *y);
     void fixInsert(Node *k);
-    void prefixSearchHelper(Node *node, const std::string& prefix, std::vector<Node*>& results);
+    void prefixSearchHelper(Node *node, const std::string& prefix, std::vector<Node*>& results) const;
+    void destroy(Node *node);
+    Node* cloneSubtree(Node *node, Node *parent, const RedBlackTree& source);
 
 public:
     RedBlackTree();
-    void insert(Node* node);
-    void insert(std::string key, std::string lema, std::string ent, std::string jenis, std::string pos, std::string pos_ket, std::string arti_indo, std::vector<std::string> arti_alt, int jml_arti, int hal);
-    Node* search(std::string key);
-    std::vector<Node*> prefixSearch(const std::string& prefix);
-    bool isNil(Node* node);
+    ~RedBlackTree();
+    RedBlackTree(const RedBlackTree& other);
+    RedBlackTree& operator=(const RedBlackTree& other);
+    RedBlackTree(RedBlackTree&& other) noexcept;
+    RedBlackTree& operator=(RedBlackTree&& other) noexcept;
+    void swap(RedBlackTree& other) noexcept;
+    void clear();
+    std::size_t size() const;
+    bool validate() const;
+    Node* insert(std::string key, std::string translation, std::string pos = "");
+    Node* search(std::string key) const;
+    std::vector<Node*> prefixSearch(const std::string& prefix) const;
+    bool isNil(Node* node) const;
     Node* getRoot();
 };
 
