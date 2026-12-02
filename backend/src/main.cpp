@@ -60,7 +60,7 @@ void jsonResponse(httplib::Response& response, int status, const json& body) {
 }
 
 int main() {
-    const std::string csvPath = envOr("KAMUS_CSV", "data/kosakata_bahasa_batak_toba.csv");
+    const std::string csvPath = envOr("KAMUS_CSV", "data/toba_batak_dengan_keterangan-v2.csv");
     const std::filesystem::path frontendRoot = envOr("KAMUS_FRONTEND", "frontend");
     const std::string host = envOr("KAMUS_HOST", "127.0.0.1");
     const int port = std::max(1, std::min(65535, std::atoi(envOr("KAMUS_PORT", "8080").c_str())));
