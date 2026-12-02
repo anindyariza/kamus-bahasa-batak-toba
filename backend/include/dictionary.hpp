@@ -12,6 +12,8 @@ struct EntryView {
     std::string key;
     std::string translation;
     std::string part_of_speech;
+    std::vector<std::string> batak_alternatives;
+    std::vector<const DictionaryEntry*> matches;
 };
 
 class Dictionary {

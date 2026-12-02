@@ -28,14 +28,36 @@ std::string getDirection(const httplib::Request& request) {
 
 json entryJson(const EntryView& view) {
     const DictionaryEntry& entry = *view.entry;
+    json matches = json::array();
+    json meanings = json::array();
+    json usage = json::array();
+    json partsOfSpeech = json::array();
+    json rowNumbers = json::array();
+    for (const DictionaryEntry* match : view.matches) {
+        matches.push_back({{"no", match->no}, {"indonesian", match->indonesian},
+                           {"toba_batak", match->toba_batak}, {"kelas_kata", match->kelas_kata},
+                           {"makna", match->makna}, {"penggunaan", match->penggunaan}});
+        if (!match->makna.empty()) meanings.push_back(match->makna);
+        if (!match->penggunaan.empty()) usage.push_back(match->penggunaan);
+        if (std::find(partsOfSpeech.begin(), partsOfSpeech.end(), match->kelas_kata) == partsOfSpeech.end())
+            partsOfSpeech.push_back(match->kelas_kata);
+        rowNumbers.push_back(match->no);
+    }
     json result = {
         {"key", view.key},
         {"translation", view.translation},
         {"kelas", view.part_of_speech},
+        {"kelas_kata", entry.kelas_kata},
+        {"kelasKataList", partsOfSpeech},
+        {"makna", entry.makna},
+        {"maknaList", meanings},
+        {"penggunaan", entry.penggunaan},
+        {"penggunaanList", usage},
+        {"matches", matches},
         {"contoh", ""},
-        {"artiAlternatif", entry.arti_batak},
-        {"jenisEntri", entry.jenis_entri},
-        {"halaman", entry.halaman}
+        {"artiAlternatif", view.batak_alternatives},
+        {"no", entry.no},
+        {"nomorBaris", rowNumbers}
     };
 
     // Media yang tersedia di frontend saat ini cocok untuk entri "tulang".
@@ -45,7 +67,7 @@ json entryJson(const EntryView& view) {
     if (key == "tulang" || translation == "tulang") {
         result["gimmick"] = {
             {"foto", "/assets/easter_eggs/images/tulang.svg"},
-            {"audio", "/assets/easter_eggs/audio/tulang.mp3"},
+            {"audio", "/assets/easter_eggs/audio/tulang.wav"},
             {"keterangan", "Tulang — panggilan untuk paman dalam keluarga Batak Toba."}
         };
     }

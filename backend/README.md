@@ -43,7 +43,7 @@ Untuk menjalankan tes struktur data dan kamus:
 ctest --test-dir build --output-on-failure
 ```
 
-Di generator Visual Studio, build tests terlebih dahulu dengan `cmake --build build --config Release`, lalu jalankan CTest. Tes memeriksa invariant RBT, prefix search terhadap hasil brute-force, data dengan key duplikat, pencarian dua arah, dan batas saran.
+Di generator Visual Studio, build tests terlebih dahulu dengan `cmake --build build --config Release`, lalu jalankan CTest. Tes memeriksa invariant RBT, prefix search terhadap hasil brute-force dan batasnya, data dengan key duplikat, pencarian dua arah, validasi skema/kolom/kutip CSV, serta parsing record multiline.
 
 Environment variable opsional:
 
@@ -57,7 +57,7 @@ Environment variable opsional:
 ### `GET /api/health`
 
 ```json
-{"ok":true,"entries":288}
+{"ok":true,"entries":1662}
 ```
 
 ### `GET /api/search?q=horas&dir=bt-id`
@@ -67,15 +67,17 @@ Arah `bt-id` mencari kata Batak Toba; `id-bt` mencari kata Indonesia. `dir` defa
 Sukses (`200`), bentuknya langsung cocok untuk `window.UI.showEntry`:
 
 ```json
-{"key":"horas","translation":"...","kelas":"...","contoh":"","artiAlternatif":[],"jenisEntri":"...","halaman":1}
+{"key":"horas","translation":"...","kelas":"Nomina","kelas_kata":"Nomina","kelasKataList":["Nomina"],"makna":"...","maknaList":["..."],"penggunaan":"...","penggunaanList":["..."],"matches":[{"no":0,"indonesian":"...","toba_batak":"...","kelas_kata":"Nomina","makna":"...","penggunaan":"..."}],"contoh":"","artiAlternatif":[],"no":0,"nomorBaris":[0]}
 ```
+
+`makna`, `penggunaan`, dan `kelas_kata` adalah nilai dari baris pertama yang cocok, agar tetap kompatibel dengan konsumen lama. `maknaList`, `penggunaanList`, `kelasKataList`, `matches`, dan `nomorBaris` memuat seluruh baris yang berbagi key yang sama. Frontend saat ini hanya memakai `key`, `translation`, `kelas`, `contoh`, dan `gimmick`.
 
 Entri `tulang` (termasuk hasil pencarian dua arah seperti `paman`) juga
 menyertakan metadata `gimmick` berisi URL gambar, audio, dan keterangan. Frontend
 menggunakan metadata ini untuk membuka modal dan memutar audio.
 
 ```json
-{"key":"tulang","translation":"...","kelas":"...","contoh":"","gimmick":{"foto":"/assets/easter_eggs/images/tulang.svg","audio":"/assets/easter_eggs/audio/tulang.mp3","keterangan":"Tulang — panggilan untuk paman dalam keluarga Batak Toba."}}
+{"key":"tulang","translation":"...","kelas":"...","contoh":"","gimmick":{"foto":"/assets/easter_eggs/images/tulang.svg","audio":"/assets/easter_eggs/audio/tulang.wav","keterangan":"Tulang — panggilan untuk paman dalam keluarga Batak Toba."}}
 ```
 
 Tidak ditemukan: `404 {"error":"Kosakata tidak ditemukan"}`. Parameter tidak valid: `400 {"error":"..."}`.

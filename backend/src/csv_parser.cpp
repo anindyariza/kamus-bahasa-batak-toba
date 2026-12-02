@@ -1,75 +1,156 @@
 #include "../include/csv_parser.hpp"
+
 #include <cctype>
 #include <fstream>
-#include <iostream>
-#include <sstream>
-#include <algorithm>
+#include <string>
+#include <utility>
+#include <vector>
 
-std::string CSVParser::trim(const std::string& s) {
-    auto start = s.begin();
-    while (start != s.end() && std::isspace(static_cast<unsigned char>(*start))) ++start;
-    auto end = s.end();
-    while (end != start && std::isspace(static_cast<unsigned char>(*(end - 1)))) --end;
-    return std::string(start, end);
+namespace {
+std::string trim(const std::string& value) {
+    std::size_t begin = 0;
+    while (begin < value.size() && std::isspace(static_cast<unsigned char>(value[begin]))) ++begin;
+    std::size_t end = value.size();
+    while (end > begin && std::isspace(static_cast<unsigned char>(value[end - 1]))) --end;
+    return value.substr(begin, end - begin);
 }
 
-std::vector<std::string> CSVParser::split(const std::string& s, char delimiter) {
-    std::vector<std::string> tokens;
-    std::string token;
-    bool inQuotes = false;
-    for (std::size_t i = 0; i < s.size(); ++i) {
-        const char c = s[i];
-        if (c == '"') {
-            if (inQuotes && i + 1 < s.size() && s[i + 1] == '"') {
-                token += '"';
-                ++i;
+enum class RecordStatus { Valid, Incomplete, Invalid };
+
+RecordStatus parseRecord(const std::string& record, std::vector<std::string>& fields) {
+    fields.clear();
+    std::string field;
+    bool quoted = false;
+    bool afterQuote = false;
+
+    for (std::size_t i = 0; i < record.size(); ++i) {
+        const char c = record[i];
+        if (quoted) {
+            if (c == '"') {
+                if (i + 1 < record.size() && record[i + 1] == '"') {
+                    field += '"';
+                    ++i;
+                } else {
+                    quoted = false;
+                    afterQuote = true;
+                }
             } else {
-                inQuotes = !inQuotes;
+                field += c;
             }
-        } else if (c == delimiter && !inQuotes) {
-            tokens.push_back(trim(token));
-            token.clear();
+        } else if (c == ',') {
+            fields.push_back(trim(field));
+            field.clear();
+            afterQuote = false;
+        } else if (c == '"') {
+            if (!trim(field).empty() || afterQuote) return RecordStatus::Invalid;
+            field.clear();
+            quoted = true;
         } else {
-            token += c;
+            if (afterQuote && !std::isspace(static_cast<unsigned char>(c))) return RecordStatus::Invalid;
+            if (!afterQuote) field += c;
         }
     }
-    tokens.push_back(trim(token));
-    return tokens;
+
+    if (quoted) return RecordStatus::Incomplete;
+    fields.push_back(trim(field));
+    return RecordStatus::Valid;
 }
 
-std::vector<DictionaryEntry> CSVParser::parse(const std::string& filename) {
+bool parseInteger(const std::string& value, int& result) {
+    if (value.empty()) return false;
+    int parsed = 0;
+    for (unsigned char c : value) {
+        if (!std::isdigit(c)) return false;
+        if (parsed > (2147483647 - (c - '0')) / 10) return false;
+        parsed = parsed * 10 + (c - '0');
+    }
+    result = parsed;
+    return true;
+}
+
+bool appendPhysicalLine(std::ifstream& file, std::string& record) {
+    std::string line;
+    if (!std::getline(file, line)) return false;
+    if (!line.empty() && line.back() == '\r') line.pop_back();
+    if (!record.empty()) record += '\n';
+    record += line;
+    return true;
+}
+}
+
+std::vector<DictionaryEntry> CSVParser::parse(const std::string& filename, std::string& error) {
     std::vector<DictionaryEntry> entries;
-    std::ifstream file(filename);
+    std::ifstream file(filename, std::ios::binary);
     if (!file.is_open()) {
-        std::cerr << "Error: Could not open CSV file: " << filename << std::endl;
+        error = "Tidak dapat membuka file CSV: " + filename;
         return entries;
     }
 
-    std::string line;
-    if (!std::getline(file, line)) return entries;
-    // Strip UTF-8 BOM if present.
-    if (line.size() >= 3 && static_cast<unsigned char>(line[0]) == 0xEF &&
-        static_cast<unsigned char>(line[1]) == 0xBB && static_cast<unsigned char>(line[2]) == 0xBF)
-        line.erase(0, 3);
-
-    while (std::getline(file, line)) {
-        if (line.empty()) continue;
-        const auto tokens = split(line, ',');
-        if (tokens.size() < 6) continue;
-        DictionaryEntry entry{};
-        entry.abjad = "";
-        entry.lema_pokok = tokens[2];
-        entry.entri = tokens[2];
-        entry.jenis_entri = "lema";
-        entry.kelas_kata = tokens[3];
-        entry.keterangan_kelas_kata = tokens[5];
-        entry.arti_indonesia = tokens[1];
-        if (!tokens[4].empty()) {
-            entry.arti_batak.push_back(tokens[4]);
-        }
-        entry.jumlah_arti = 1;
-        entry.halaman = 1;
-        entries.push_back(std::move(entry));
+    std::string header;
+    if (!std::getline(file, header)) {
+        error = "File CSV kosong: " + filename;
+        return entries;
     }
+    if (header.size() >= 3 && static_cast<unsigned char>(header[0]) == 0xEF &&
+        static_cast<unsigned char>(header[1]) == 0xBB && static_cast<unsigned char>(header[2]) == 0xBF)
+        header.erase(0, 3);
+    if (!header.empty() && header.back() == '\r') header.pop_back();
+
+    std::vector<std::string> headers;
+    if (parseRecord(header, headers) != RecordStatus::Valid || headers != std::vector<std::string>{
+            "no", "indonesian", "toba_batak", "kelas_kata", "makna", "penggunaan"}) {
+        error = "Header CSV tidak sesuai; wajib: no,indonesian,toba_batak,kelas_kata,makna,penggunaan";
+        return entries;
+    }
+
+    std::size_t rowNumber = 1;
+    std::string record;
+    while (appendPhysicalLine(file, record)) {
+        ++rowNumber;
+        std::vector<std::string> fields;
+        RecordStatus status = parseRecord(record, fields);
+        while (status == RecordStatus::Incomplete) {
+            if (file.eof()) {
+                error = "CSV memiliki kutip tidak valid pada record yang dimulai di baris " + std::to_string(rowNumber);
+                return {};
+            }
+            record += '\n';
+            std::string continuation;
+            if (!std::getline(file, continuation)) {
+                error = "CSV memiliki kutip tidak valid pada record yang dimulai di baris " + std::to_string(rowNumber);
+                return {};
+            }
+            ++rowNumber;
+            if (!continuation.empty() && continuation.back() == '\r') continuation.pop_back();
+            record += continuation;
+            status = parseRecord(record, fields);
+        }
+        if (status == RecordStatus::Invalid) {
+            error = "Format kutip CSV tidak valid pada record di sekitar baris " + std::to_string(rowNumber);
+            return {};
+        }
+        if (record.empty()) continue;
+        if (fields.size() != 6) {
+            error = "Jumlah kolom CSV salah pada record di sekitar baris " + std::to_string(rowNumber) +
+                    ": diharapkan 6, ditemukan " + std::to_string(fields.size());
+            return {};
+        }
+
+        DictionaryEntry entry;
+        if (!parseInteger(fields[0], entry.no) || fields[1].empty() || fields[2].empty() || fields[3].empty()) {
+            error = "Nilai wajib atau kolom no tidak valid pada record di sekitar baris " + std::to_string(rowNumber);
+            return {};
+        }
+        entry.indonesian = std::move(fields[1]);
+        entry.toba_batak = std::move(fields[2]);
+        entry.kelas_kata = std::move(fields[3]);
+        entry.makna = std::move(fields[4]);
+        entry.penggunaan = std::move(fields[5]);
+        entries.push_back(std::move(entry));
+        record.clear();
+    }
+
+    if (entries.empty()) error = "Dataset CSV tidak memiliki baris data: " + filename;
+    else error.clear();
     return entries;
 }

@@ -37,7 +37,7 @@ private:
     void rotateLeft(Node *x);
     void rotateRight(Node *y);
     void fixInsert(Node *k);
-    void prefixSearchHelper(Node *node, const std::string& prefix, std::vector<Node*>& results) const;
+    void prefixSearchHelper(Node *node, const std::string& prefix, std::vector<Node*>& results, std::size_t limit) const;
     void destroy(Node *node);
     Node* cloneSubtree(Node *node, Node *parent, const RedBlackTree& source);
 
@@ -54,7 +54,7 @@ public:
     bool validate() const;
     Node* insert(std::string key, std::string translation, std::string pos = "");
     Node* search(std::string key) const;
-    std::vector<Node*> prefixSearch(const std::string& prefix) const;
+    std::vector<Node*> prefixSearch(const std::string& prefix, std::size_t limit = static_cast<std::size_t>(-1)) const;
     bool isNil(Node* node) const;
     Node* getRoot();
 };

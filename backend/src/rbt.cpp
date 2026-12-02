@@ -251,22 +251,22 @@ Node* RedBlackTree::search(std::string key) const {
     return temp;
 }
 
-void RedBlackTree::prefixSearchHelper(Node *node, const std::string& prefix, std::vector<Node*>& results) const {
-    if (node == nil) return;
+void RedBlackTree::prefixSearchHelper(Node *node, const std::string& prefix, std::vector<Node*>& results, std::size_t limit) const {
+    if (node == nil || results.size() >= limit) return;
     if (node->key.compare(0, prefix.size(), prefix) == 0) {
-        prefixSearchHelper(node->left, prefix, results);
-        results.push_back(node);
-        prefixSearchHelper(node->right, prefix, results);
+        prefixSearchHelper(node->left, prefix, results, limit);
+        if (results.size() < limit) results.push_back(node);
+        prefixSearchHelper(node->right, prefix, results, limit);
     } else if (node->key < prefix) {
-        prefixSearchHelper(node->right, prefix, results);
+        prefixSearchHelper(node->right, prefix, results, limit);
     } else {
-        prefixSearchHelper(node->left, prefix, results);
+        prefixSearchHelper(node->left, prefix, results, limit);
     }
 }
 
-std::vector<Node*> RedBlackTree::prefixSearch(const std::string& prefix) const {
+std::vector<Node*> RedBlackTree::prefixSearch(const std::string& prefix, std::size_t limit) const {
     std::vector<Node*> results;
-    prefixSearchHelper(root, prefix, results);
+    if (limit != 0) prefixSearchHelper(root, prefix, results, limit);
     return results;
 }
 
