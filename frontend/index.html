@@ -52,9 +52,7 @@
     <header class="hero">
       <div class="wrap">
         <h1>Kamus Batak Toba</h1>
-        <p class="lede">
-          Halo semua!
-        </p>
+        <p class="lede">Halo semua!</p>
       </div>
       <div class="ulos" id="ulos" aria-hidden="true">
         <svg width="100%" height="68">
@@ -133,7 +131,8 @@
       </figure>
       <button id="g-close" type="button">Tutup</button>
     </div>
-    <!-- Jonas: pasang gimmick.js di sini; ui.js hanya memakai event & window.UI -->gits/ui.js"></script>
+    <!-- ui.js harus dimuat pertama: api.js dan gimmick.js memakai window.UI -->
+    <script src="js/ui.js"></script>
     <script src="js/api.js"></script>
     <script src="js/gimmick.js"></script>
   </body>

@@ -19,9 +19,10 @@
     "id-bt": "Ketik kata Indonesia…",
     "bt-id": "Ketik kata Batak Toba…",
   };
+  // Contoh kata harus ada di data/toba_batak_dengan_keterangan-v2.csv
   const TRY = {
-    "id-bt": ["air", "apa", "ayah", "melawan"],
-    "bt-id": ["aek", "aha", "amang", "horas"],
+    "id-bt": ["aman", "alam", "aduh", "api"],
+    "bt-id": ["horas", "tulang", "abu", "hormat"],
   };
   const IDLE = "Ketik sebuah kata untuk mulai mencari.";
   let items = [],
@@ -186,48 +187,4 @@
     openGimmick,
     closeGimmick,
   };
-
-  // Mode demo hanya aktif bila diminta eksplisit dengan ?demo.
-  if (new URLSearchParams(location.search).has("demo")) {
-    const P = [
-      ["horas", "selamat", "seruan"],
-      ["ulos", "kain adat", "nomina"],
-      ["gondang", "musik tradisional", "nomina"],
-      ["tortor", "tarian adat", "nomina"],
-    ];
-    const col = (d) => (d === "id-bt" ? 1 : 0); // kolom kata yang dicari
-    let t;
-    document.addEventListener("kamus:input", (e) => {
-      clearTimeout(t);
-      const v = e.detail.q.trim().toLowerCase();
-      if (!v) {
-        showSuggestions([]);
-        showMessage(IDLE);
-        return;
-      }
-      t = setTimeout(
-        () =>
-          showSuggestions(
-            P.map((p) => p[col(e.detail.dir)]).filter((w) => w.startsWith(v)),
-          ),
-        280,
-      );
-    });
-    document.addEventListener("kamus:submit", (e) => {
-      const raw = e.detail.q.trim(),
-        v = raw.toLowerCase(),
-        c = col(e.detail.dir);
-      if (!v) return;
-      setLoading(true);
-      setTimeout(() => {
-        setLoading(false);
-        const p = P.find((x) => x[c] === v);
-        p
-          ? showEntry({ key: raw, translation: p[1 - c], kelas: p[2] })
-          : showMessage(
-              `“${raw}” belum ada di kamus. Periksa ejaan atau coba kata lain.`,
-            );
-      }, 900);
-    });
-  }
 })();
