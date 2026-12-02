@@ -54,3 +54,4 @@ kamus-batak-toba/
 ## Log Pengembangan
 - Nizar: Pembuatan Red-Black Tree (RBT) untuk pencarian kosakata.
 - Anin: Pengembangan antarmuka frontend (HTML/CSS/JS).
+- Rizky: Tambah dataset
