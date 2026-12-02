@@ -82,7 +82,6 @@ bool Dictionary::load(const std::string& csvPath, std::string& error) {
             });
         };
         addIndonesianKey(entry.arti_indonesia);
-        for (const auto& alternative : entry.arti_batak) addIndonesianKey(alternative);
     }
 
     entries_ = std::move(loaded);
