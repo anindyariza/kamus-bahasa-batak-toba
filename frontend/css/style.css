@@ -350,7 +350,8 @@ h1 {
   margin: 0;
   text-align: center;
 }
-.gimmick img {
+.gimmick img,
+.gimmick video {
   display: block;
   max-width: min(90vw, 640px);
   max-height: 68vh;

@@ -72,13 +72,19 @@ Sukses (`200`), bentuknya langsung cocok untuk `window.UI.showEntry`:
 
 `makna`, `penggunaan`, dan `kelas_kata` adalah nilai dari baris pertama yang cocok, agar tetap kompatibel dengan konsumen lama. `maknaList`, `penggunaanList`, `kelasKataList`, `matches`, dan `nomorBaris` memuat seluruh baris yang berbagi key yang sama. Frontend saat ini hanya memakai `key`, `translation`, `kelas`, `contoh`, dan `gimmick`.
 
-Entri `tulang` (termasuk hasil pencarian dua arah seperti `paman`) juga
-menyertakan metadata `gimmick` berisi URL gambar, audio, dan keterangan. Frontend
-menggunakan metadata ini untuk membuka modal dan memutar audio.
+Gimmick media dipilih berdasarkan key atau setiap nilai terjemahan (nilai gabungan
+dipisahkan dengan titik koma) agar aktif untuk pencarian dua arah:
 
-```json
-{"key":"tulang","translation":"...","kelas":"...","contoh":"","gimmick":{"foto":"/assets/easter_eggs/images/tulang.svg","audio":"/assets/easter_eggs/audio/tulang.wav","keterangan":"Tulang — panggilan untuk paman dalam keluarga Batak Toba."}}
-```
+- tulang menampilkan video tulang.mp4 dan audio tulang.wav.
+- palsu atau mamorso menampilkan video dan audio reff Mardua Holong.
+- hidup atau mangolu menampilkan video dan audio hidup_jokowi.
+
+Di CSV, mamorso tercatat untuk arti bohong; pemicu palsu ditambahkan sebagai
+alias sesuai kebutuhan aplikasi. Frontend menampilkan media di modal dan
+menyediakan kontrol jika browser menolak autoplay.
+
+Contoh metadata mamorso:
+{"key":"mamorso","translation":"bohong","gimmick":{"video":"/assets/easter_eggs/gif/mardua_holong.mp4","audio":"/assets/easter_eggs/audio/mardua_holong.wav","keterangan":"Mardua Holong - reff."}}
 
 Tidak ditemukan: `404 {"error":"Kosakata tidak ditemukan"}`. Parameter tidak valid: `400 {"error":"..."}`.
 

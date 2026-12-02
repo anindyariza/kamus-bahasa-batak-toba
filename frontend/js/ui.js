@@ -10,6 +10,7 @@
     ulos = $("ulos"),
     gim = $("gimmick"),
     gImg = $("g-img"),
+    gVideo = $("g-video"),
     gCap = $("g-cap");
   const LANG = {
     "id-bt": ["Indonesia", "Batak Toba"],
@@ -84,23 +85,46 @@
     q.removeAttribute("aria-activedescendant");
   }
   function openGimmick(d) {
-    // d: { foto, keterangan }; resolve(true) saat gambar selesai dimuat
+    // d: { foto?, video?, keterangan }; show the modal after media is ready
     return new Promise((resolve) => {
-      gImg.onload = () => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
         gCap.textContent = d.keterangan || "";
         gim.hidden = false;
         replay(gim);
         $("g-close").focus();
         resolve(true);
       };
-      gImg.onerror = () => resolve(false);
-      gImg.alt = d.keterangan || "";
-      gImg.src = d.foto;
+      const fail = () => {
+        if (settled) return;
+        settled = true;
+        resolve(false);
+      };
+      gVideo.pause();
+      gImg.hidden = Boolean(d.video);
+      gVideo.hidden = !d.video;
+      if (d.video) {
+        gVideo.onloadeddata = done;
+        gVideo.onerror = fail;
+        gVideo.src = d.video;
+        gVideo.load();
+      } else if (d.foto) {
+        gImg.onload = done;
+        gImg.onerror = fail;
+        gImg.alt = d.keterangan || "";
+        gImg.src = d.foto;
+      } else {
+        fail();
+      }
     });
   }
   function closeGimmick() {
     gim.hidden = true;
     gim.classList.remove("in");
+    gVideo.pause();
+    gVideo.currentTime = 0;
     q.focus();
     emit("kamus:gimmick-close");
   }

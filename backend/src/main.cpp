@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
+#include <sstream>
 #include <string>
 
 namespace {
@@ -14,6 +15,15 @@ using json = nlohmann::json;
 std::string envOr(const char* name, const std::string& fallback) {
     const char* value = std::getenv(name);
     return value && *value ? value : fallback;
+}
+
+bool hasValue(const std::string& values, const std::string& expected) {
+    std::istringstream stream(values);
+    std::string value;
+    while (std::getline(stream, value, ';')) {
+        if (normalize(value) == expected) return true;
+    }
+    return false;
 }
 
 std::string getQuery(const httplib::Request& request) {
@@ -60,15 +70,28 @@ json entryJson(const EntryView& view) {
         {"nomorBaris", rowNumbers}
     };
 
-    // Media yang tersedia di frontend saat ini cocok untuk entri "tulang".
-    // Bandingkan kata sumber maupun terjemahan agar gimmick tampil di dua arah.
+    // Check the key and each semicolon-separated translation in both directions.
     const std::string key = normalize(view.key);
     const std::string translation = normalize(view.translation);
-    if (key == "tulang" || translation == "tulang") {
+    if (key == "tulang" || hasValue(translation, "tulang")) {
         result["gimmick"] = {
-            {"foto", "/assets/easter_eggs/images/tulang.svg"},
+            {"video", "/assets/easter_eggs/gif/tulang.mp4"},
             {"audio", "/assets/easter_eggs/audio/tulang.wav"},
-            {"keterangan", "Tulang — panggilan untuk paman dalam keluarga Batak Toba."}
+            {"keterangan", "Tulang - panggilan untuk paman dalam keluarga Batak Toba."}
+        };
+    } else if (key == "palsu" || key == "mamorso" ||
+               hasValue(translation, "palsu") || hasValue(translation, "mamorso")) {
+        result["gimmick"] = {
+            {"video", "/assets/easter_eggs/gif/mardua_holong.mp4"},
+            {"audio", "/assets/easter_eggs/audio/mardua_holong.wav"},
+            {"keterangan", "Mardua Holong - reff."}
+        };
+    } else if (key == "hidup" || key == "mangolu" ||
+               hasValue(translation, "hidup") || hasValue(translation, "mangolu")) {
+        result["gimmick"] = {
+            {"video", "/assets/easter_eggs/gif/hidup_jokowi.mp4"},
+            {"audio", "/assets/easter_eggs/audio/hidup_jokowi.wav"},
+            {"keterangan", "Hidup - mangolu."}
         };
     }
     return result;
