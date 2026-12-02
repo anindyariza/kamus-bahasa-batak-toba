@@ -69,7 +69,12 @@
     try {
       const params = new URLSearchParams({ q: query, dir });
       const data = await request(`/search?${params}`, controller.signal);
-      if (currentRequest === requestId) window.UI.showEntry(data);
+      if (currentRequest === requestId) {
+        window.UI.showEntry(data);
+        document.dispatchEvent(
+          new CustomEvent("kamus:entry", { detail: { entry: data, dir } }),
+        );
+      }
     } catch (error) {
       if (error.name === "AbortError") return;
       if (currentRequest !== requestId) return;
