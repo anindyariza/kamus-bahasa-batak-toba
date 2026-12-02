@@ -29,7 +29,7 @@ kamus-batak-toba/
 ```
 
 ## Anggota Tim
-- **Rizky:** Data & Media.
+- **Rizky:** Dataset & Assets.
 - **Nizar:** RBT & Core Engine (C++).
 - **Nabil:** Backend API & Static Server.
 - **Anin:** Frontend & Visual.
