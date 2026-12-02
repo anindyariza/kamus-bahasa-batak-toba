@@ -69,7 +69,7 @@ bool Dictionary::load(const std::string& csvPath, std::string& error) {
         appendMeaning(indonesian, entry.arti_indonesia);
         for (const auto& meaning : entry.arti_batak) appendMeaning(indonesian, meaning);
 
-        Node* batakNode = batakToIndo.insert(normalize(entry.entri), indonesian, entry.keterangan_kelas_kata);
+        Node* batakNode = batakToIndo.insert(normalize(entry.entri), indonesian, entry.kelas_kata);
         for (const auto& meaning : entry.arti_batak) appendMeaning(batakNode->translation, meaning);
         batakNode->payloads.push_back(index);
 
