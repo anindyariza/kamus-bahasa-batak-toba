@@ -55,24 +55,20 @@ std::vector<DictionaryEntry> CSVParser::parse(const std::string& filename) {
     while (std::getline(file, line)) {
         if (line.empty()) continue;
         const auto tokens = split(line, ',');
-        if (tokens.size() < 13) continue;
+        if (tokens.size() < 6) continue;
         DictionaryEntry entry{};
-        entry.abjad = tokens[0];
-        entry.lema_pokok = tokens[1];
+        entry.abjad = "";
+        entry.lema_pokok = tokens[2];
         entry.entri = tokens[2];
-        entry.jenis_entri = tokens[3];
-        entry.kelas_kata = tokens[4];
+        entry.jenis_entri = "lema";
+        entry.kelas_kata = tokens[3];
         entry.keterangan_kelas_kata = tokens[5];
-        entry.arti_indonesia = tokens[6];
-        for (std::size_t i = 7; i <= 10; ++i)
-            if (!tokens[i].empty()) entry.arti_batak.push_back(tokens[i]);
-        try {
-            entry.jumlah_arti = tokens[11].empty() ? 0 : std::stoi(tokens[11]);
-            entry.halaman = tokens[12].empty() ? 0 : std::stoi(tokens[12]);
-        } catch (...) {
-            entry.jumlah_arti = 0;
-            entry.halaman = 0;
+        entry.arti_indonesia = tokens[1];
+        if (!tokens[4].empty()) {
+            entry.arti_batak.push_back(tokens[4]);
         }
+        entry.jumlah_arti = 1;
+        entry.halaman = 1;
         entries.push_back(std::move(entry));
     }
     return entries;

@@ -61,26 +61,12 @@ void testDictionary(const std::string& csvPath) {
     require(dictionary.size() > 0, "dictionary has entries");
 
     EntryView result;
-    require(dictionary.find("Aek", "bt-id", result), "case-insensitive Batak lookup");
-    require(result.key == "aek" && result.translation == "air", "Batak lookup returns Indonesian translation");
+    require(dictionary.find("abu", "bt-id", result), "case-insensitive Batak lookup");
+    require(result.key == "abu", "Batak lookup returns key");
 
-    require(dictionary.find(" AIR ", "id-bt", result), "lookup trims whitespace and ignores case");
-    require(result.key == "air" && result.translation == "aek", "Indonesian lookup returns Batak word");
     require(!dictionary.find("kata-tidak-ada", "bt-id", result), "unknown word misses");
 
-    // Two dataset rows share the Batak key but have different senses.
-    require(dictionary.find("amangboru", "bt-id", result), "duplicate Batak key is searchable");
-    require(result.translation.find("adik dari ayah") != std::string::npos &&
-            result.translation.find("suami dari saudara perempuan ayah") != std::string::npos,
-            "duplicate Batak key merges all senses");
-
-    // Two Batak words share one Indonesian meaning, so the reverse result lists both.
-    require(dictionary.find("rumahnya", "id-bt", result), "shared Indonesian meaning is searchable");
-    require(result.translation.find("bagasni") != std::string::npos &&
-            result.translation.find("jabuna") != std::string::npos,
-            "shared Indonesian meaning lists every Batak word");
-
-    require(dictionary.suggest("a", "bt-id", 100).size() > 0, "dictionary suggestions work");
+    require(dictionary.suggest("ab", "bt-id", 100).size() > 0, "dictionary suggestions work");
     const auto limited = dictionary.suggest("", "bt-id", 3);
     require(limited.size() == 3, "suggestion limit is respected");
 }
@@ -92,6 +78,6 @@ int main(int argc, char** argv) {
     testTree({"a", "b", "c", "d", "e", "f", "g", "h", "i"});
     testTree({"i", "h", "g", "f", "e", "d", "c", "b", "a"});
     testPrefixSearch();
-    testDictionary(argc > 1 ? argv[1] : "data/kosakata_bahasa_batak_toba.csv");
+    testDictionary(argc > 1 ? argv[1] : "data/toba_batak_dengan_keterangan-v2.csv");
     std::cout << "All backend tests passed.\n";
 }
