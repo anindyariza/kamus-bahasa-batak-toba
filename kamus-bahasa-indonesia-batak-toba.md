@@ -34,21 +34,23 @@ kamus-batak-toba/
 │   │   ├── httplib.h
 │   │   ├── json.hpp
 │   │   ├── rbt.hpp
-│   │   ├── kamus_engine.hpp
-│   │   └── csv_parser.hpp
+│   │   └── kamus_engine.hpp
 │   └── src/
 │       ├── main.cpp
 │       ├── rbt.cpp
-│       ├── kamus_engine.cpp
-│       └── csv_parser.cpp
+│       └── kamus_engine.cpp
 └── frontend/
     ├── index.html
     ├── css/
     │   └── style.css
     ├── js/
     │   ├── api.js
-    │   ├── ui.js
-    │   └── gimmick.js
+    │   └── ui.js
     └── assets/
         ├── images/
         └── audio/
+```
+
+## Log Pengembangan
+- Nizar: Pembuatan Red-Black Tree (RBT) untuk pencarian kosakata.
+- Anin: Pengembangan antarmuka frontend (HTML/CSS/JS).

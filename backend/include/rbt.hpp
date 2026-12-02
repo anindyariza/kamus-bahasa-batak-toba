@@ -13,8 +13,8 @@ struct GimmickData {
 };
 
 struct Node {
-    std::string key;              // Kosakata Indonesia/Batak
-    std::string translation;      // Terjemahan
+    std::string key;              // Primary key (search term)
+    std::string translation;      // Target translation
     std::string part_of_speech;   // Kelas kata (n, v, adj, dll)
     std::vector<std::string> examples; // Contoh kalimat
     GimmickData gimmick;          // Metadata easter egg
