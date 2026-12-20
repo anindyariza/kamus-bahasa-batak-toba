@@ -3,67 +3,131 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Kamus Indonesia–Batak Toba</title>
+    <title>Kamus Batak Toba: Indonesia dan Batak Toba</title>
+    <meta
+      name="description"
+      content="Cari padanan kata Indonesia dan Batak Toba beserta kelas kata, makna, penggunaan, dan contoh. Kamus dua arah dengan saran ejaan dan kata acak."
+    />
+    <meta name="theme-color" content="#0c3b3f" />
+    <meta property="og:title" content="Kamus Batak Toba" />
+    <meta
+      property="og:description"
+      content="Kamus dua arah Indonesia dan Batak Toba dengan kelas kata, makna, penggunaan, saran ejaan, dan kata acak."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
-    <!-- Motif ulos digambar dengan SVG (bukan gambar): dipakai oleh pita di hero dan footer -->
-    <svg
-      width="0"
-      height="0"
-      style="position: absolute"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <defs>
-        <pattern
-          id="ulos-tile"
-          width="96"
-          height="68"
-          patternUnits="userSpaceOnUse"
-        >
-          <rect width="96" height="68" style="fill: var(--wine)" />
-          <path
-            d="M0 5h96M0 34h96M0 63h96"
-            stroke="#F6CBA8"
-            stroke-width="2"
-            stroke-dasharray="2 4"
-            fill="none"
-          />
-          <path d="M12 9l6 10-6 10-6-10z" fill="#EE6F66" />
-          <path d="M36 9l6 10-6 10-6-10z" fill="#FFFFFF" />
-          <path d="M60 9l6 10-6 10-6-10z" fill="#F8D58C" />
-          <path d="M84 9l6 10-6 10-6-10z" fill="#F4A08F" />
-          <path
-            d="M0 58L12 40 24 58 36 40 48 58 60 40 72 58 84 40 96 58"
-            stroke="#F2A66F"
-            stroke-width="2"
-            fill="none"
-          />
-        </pattern>
-      </defs>
-    </svg>
+    <a class="skip-link" href="#q">Lewati ke kolom pencarian</a>
+
     <header class="hero">
-      <div class="wrap">
-        <h1>Kamus Batak Toba</h1>
-        <p class="lede">Halo semua!</p>
-      </div>
-      <div class="ulos" id="ulos" aria-hidden="true">
-        <svg width="100%" height="68">
-          <rect width="200%" height="68" fill="url(#ulos-tile)" />
-        </svg>
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <div class="hero-mark-row">
+            <svg
+              class="brand-mark"
+              viewBox="0 0 48 48"
+              width="52"
+              height="52"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M17 9 L30 16 L30 40 L17 33 Z" fill="#e3a532" />
+              <path
+                d="M4 16 L17 9 L30 16 L43 9 L43 33 L30 40 L17 33 L4 40 Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linejoin="miter"
+              />
+              <path
+                d="M17 9 V33 M30 16 V40"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+              />
+            </svg>
+            <p class="hero-kicker">Kamus dua arah Indonesia dan Batak Toba</p>
+          </div>
+          <h1>Kamus <em>Batak Toba</em></h1>
+          <div class="hero-foot">
+            <p class="lede">
+              Cari padanan kata Indonesia dan Batak&nbsp;Toba, lalu baca kelas
+              kata, makna, dan contoh pemakaiannya.
+            </p>
+            <div class="colophon-slot">
+              <ul
+                class="colophon"
+                id="hero-stats"
+                aria-label="Statistik kamus"
+                hidden
+              >
+                <li><strong id="stat-entries">0</strong><span>lema</span></li>
+                <li>
+                  <strong id="stat-batak">0</strong><span>kata Batak</span>
+                </li>
+                <li>
+                  <strong id="stat-indo">0</strong><span>kata Indonesia</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <svg
+            class="hero-art"
+            viewBox="0 0 560 660"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <g stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+              <path d="M70 142 L178 92 L178 568 L70 618 Z" fill="#e3a532" />
+              <path d="M178 92 L286 142 L286 618 L178 568 Z" />
+              <path d="M286 142 L394 92 L394 568 L286 618 Z" />
+              <path
+                d="M394 92 L502 142 L502 618 L394 568 Z"
+                fill="#15565b"
+              />
+              <path d="M178 92 V568 M286 142 V618 M394 92 V568" />
+              <g stroke-width="1.5" opacity=".35">
+                <path
+                  d="M92 196 L156 164 M92 244 L156 212 M92 292 L156 260 M92 340 L156 308 M92 388 L156 356 M92 436 L156 404 M92 484 L156 452 M92 532 L156 500"
+                />
+                <path
+                  d="M200 164 L264 196 M200 212 L264 244 M200 260 L264 292 M200 308 L264 340 M200 356 L264 388 M200 404 L264 436 M200 452 L264 484 M200 500 L264 532"
+                />
+                <path
+                  d="M308 196 L372 164 M308 244 L372 212 M308 292 L372 260 M308 340 L372 308 M308 388 L372 356 M308 436 L372 404 M308 484 L372 452 M308 532 L372 500"
+                />
+              </g>
+            </g>
+          </svg>
+        </div>
       </div>
     </header>
-    <main class="wrap">
-      <div class="plate" role="search">
+
+    <main class="wrap" id="main">
+      <form
+        class="lookup"
+        id="search-form"
+        role="search"
+        aria-label="Pencarian lema"
+        novalidate
+      >
         <div class="dir" id="dir">
-          <span class="lang" id="lang-from">Indonesia</span>
+          <span class="lang">
+            <span class="lang-role">Dari</span>
+            <span class="lang-name" id="lang-from">Indonesia</span>
+          </span>
           <button
             id="swap"
             type="button"
@@ -72,67 +136,297 @@
           >
             <svg
               viewBox="0 0 24 24"
-              width="22"
-              height="22"
+              width="20"
+              height="20"
               fill="none"
               stroke="currentColor"
-              stroke-width="2"
+              stroke-width="1.8"
               stroke-linecap="square"
               aria-hidden="true"
             >
-              <path d="M4 8h15m0 0-4-4m4 4-4 4M20 16H5m0 0 4-4m-4 4 4 4" />
+              <path d="M5 9h14m0 0-4-4m4 4-4 4M19 15H5m0 0 4-4m-4 4 4 4" />
             </svg>
           </button>
-          <span class="lang" id="lang-to">Batak Toba</span>
+          <span class="lang lang-to">
+            <span class="lang-role">Ke</span>
+            <span class="lang-name" id="lang-to">Batak Toba</span>
+          </span>
         </div>
-        <label for="q" class="sr">Kata yang dicari</label>
-        <input
-          id="q"
-          type="search"
-          autocomplete="off"
-          spellcheck="false"
-          placeholder="Ketik kata Indonesia…"
-          role="combobox"
-          aria-controls="suggest"
-          aria-expanded="false"
-          aria-autocomplete="list"
-        />
-        <ul id="suggest" role="listbox" hidden></ul>
-      </div>
-      <div class="chips" id="chips"></div>
-      <p id="status" class="status" role="status" aria-live="polite">
-        Developed by Group 4.
-      </p>
-      <article id="entry" class="entry" hidden>
-        <h2 class="word" id="e-key"></h2>
-        <p class="meta" id="e-class"></p>
-        <p class="trans">
-          <span class="tag" id="e-lang"></span><span id="e-trans"></span>
+
+        <div class="search-row">
+          <div class="field">
+            <label for="q" class="field-label">Kata yang dicari</label>
+            <input
+              id="q"
+              name="q"
+              type="search"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              maxlength="200"
+              enterkeyhint="search"
+              placeholder="Ketik kata Indonesia…"
+              role="combobox"
+              aria-controls="suggest"
+              aria-expanded="false"
+              aria-haspopup="listbox"
+              aria-autocomplete="list"
+            />
+            <button
+              id="clear-q"
+              class="clear-q"
+              type="button"
+              aria-label="Hapus kata pencarian"
+              hidden
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="19"
+                height="19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="square"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+            <ul
+              id="suggest"
+              class="suggest"
+              role="listbox"
+              aria-label="Saran kata"
+              hidden
+            ></ul>
+          </div>
+          <button id="search-submit" class="btn btn-primary" type="submit">
+            <svg
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="square"
+              aria-hidden="true"
+            >
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="M15.5 15.5L21 21" />
+            </svg>
+            <span>Cari</span>
+          </button>
+        </div>
+
+        <div class="lookup-foot">
+          <p class="hint">
+            Tekan Enter untuk mencari atau pilih saran ejaan.
+          </p>
+          <button id="random" class="btn btn-quiet" type="button">
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="square"
+              stroke-linejoin="miter"
+              aria-hidden="true"
+            >
+              <path d="M4 7h3.5c4.5 0 5.5 10 10 10H20" />
+              <path
+                d="M4 17h3.5c1.4 0 2.4-1 3.3-2.4M13.2 9.4C14.1 8 15.1 7 16.5 7H20"
+              />
+              <path d="M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5" />
+            </svg>
+            <span>Kata acak</span>
+          </button>
+        </div>
+
+        <div class="chips" id="chips"></div>
+      </form>
+
+      <div class="load-rule" id="ulos" aria-hidden="true"></div>
+
+      <div id="results" aria-busy="false">
+        <p
+          id="status"
+          class="status"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          Ketik kata untuk mulai mencari, atau pilih contoh kata di atas.
         </p>
-        <p class="example" id="e-example"></p>
-      </article>
+
+        <section
+          id="not-found"
+          class="notice"
+          hidden
+          aria-labelledby="nf-title"
+        >
+          <p class="notice-kicker">Tidak ditemukan</p>
+          <h2 id="nf-title"></h2>
+          <p id="nf-text" class="notice-text"></p>
+          <div id="nf-actions" class="notice-actions"></div>
+        </section>
+
+        <article id="entry" class="entry" hidden aria-labelledby="e-key">
+          <div class="entry-lead">
+            <header class="entry-head">
+              <p class="entry-kicker" id="e-dir"></p>
+              <h2 class="word" id="e-key"></h2>
+              <div class="pos-list" id="e-class"></div>
+            </header>
+            <div class="entry-tools">
+              <button
+                id="copy-entry"
+                class="copy-btn"
+                type="button"
+                aria-label="Salin hasil ke papan klip"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="17"
+                  height="17"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="square"
+                  stroke-linejoin="miter"
+                  aria-hidden="true"
+                >
+                  <rect x="8" y="8" width="11" height="12" />
+                  <path d="M5 16V4h11" />
+                </svg>
+                <span id="copy-label">Salin</span>
+              </button>
+              <p class="entry-id" id="e-id" hidden></p>
+            </div>
+          </div>
+
+          <div class="entry-defs">
+            <section class="translation" aria-labelledby="e-trans-label">
+              <div class="translation-head">
+                <span class="tag" id="e-lang"></span>
+                <span class="translation-label" id="e-trans-label"
+                  >Padanan</span
+                >
+              </div>
+              <div class="trans" id="e-trans"></div>
+            </section>
+
+            <section
+              class="entry-section"
+              id="e-senses-section"
+              aria-labelledby="e-senses-title"
+            >
+              <h3 class="section-title" id="e-senses-title">
+                Makna &amp; penggunaan
+              </h3>
+              <ol class="sense-list" id="e-senses"></ol>
+            </section>
+
+            <p class="example" id="e-example" hidden></p>
+          </div>
+        </article>
+      </div>
+
+      <p id="copy-status" class="sr" role="status" aria-live="polite"></p>
     </main>
-    <footer class="ulos foot" aria-hidden="true">
-      <svg width="100%" height="68">
-        <rect width="200%" height="68" fill="url(#ulos-tile)" />
-      </svg>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div class="footer-brand">
+          <svg
+            class="footer-mark"
+            viewBox="0 0 48 48"
+            width="32"
+            height="32"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M17 9 L30 16 L30 40 L17 33 Z" fill="#e3a532" />
+            <path
+              d="M4 16 L17 9 L30 16 L43 9 L43 33 L30 40 L17 33 L4 40 Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linejoin="miter"
+            />
+            <path
+              d="M17 9 V33 M30 16 V40"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+            />
+          </svg>
+          <p>
+            <strong>Kamus Batak Toba</strong>
+            Proyek Struktur Data, Kelompok 4.
+          </p>
+        </div>
+        <p class="footer-note">
+          Dibangun dengan C++17, Red-Black Tree, dan JavaScript murni.
+        </p>
+        <p class="footer-note">
+          Sumber lema:
+          <a
+            href="https://github.com/msiahaan/kamus_batak"
+            rel="noopener noreferrer"
+            >msiahaan/kamus_batak</a
+          >, lisensi&nbsp;GPL-3.0.
+        </p>
+      </div>
     </footer>
+
     <div
       id="gimmick"
       class="gimmick"
       hidden
       role="dialog"
       aria-modal="true"
-      aria-label="Budaya Batak Toba"
+      aria-labelledby="g-title"
+      aria-describedby="g-cap"
     >
-      <figure>
-        <img id="g-img" alt="" />
-        <video id="g-video" controls playsinline hidden></video>
-        <audio id="g-audio" controls preload="none" hidden></audio>
-        <figcaption id="g-cap"></figcaption>
-      </figure>
-      <button id="g-close" type="button">Tutup</button>
+      <div class="gimmick-inner">
+        <figure class="gimmick-card">
+          <div class="gimmick-media">
+            <img id="g-img" width="640" height="360" alt="" hidden />
+            <video
+              id="g-video"
+              width="640"
+              height="360"
+              controls
+              playsinline
+              preload="metadata"
+              aria-label="Video budaya Batak Toba"
+              hidden
+            ></video>
+          </div>
+          <audio
+            id="g-audio"
+            controls
+            preload="none"
+            aria-label="Audio budaya Batak Toba"
+            hidden
+          ></audio>
+          <figcaption>
+            <p class="gimmick-kicker" id="g-title">Media budaya Batak Toba</p>
+            <p class="gimmick-caption" id="g-cap"></p>
+          </figcaption>
+        </figure>
+        <button id="g-close" class="gimmick-close" type="button">Tutup</button>
+      </div>
     </div>
+
+    <noscript>
+      <p class="noscript">
+        JavaScript diperlukan untuk mencari kata di kamus ini.
+      </p>
+    </noscript>
+
     <!-- ui.js harus dimuat pertama: api.js dan gimmick.js memakai window.UI -->
     <script src="js/ui.js"></script>
     <script src="js/api.js"></script>

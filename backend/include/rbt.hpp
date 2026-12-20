@@ -33,10 +33,14 @@ class RedBlackTree {
 private:
     Node *root;
     Node *nil;
+    std::size_t size_;
 
     void rotateLeft(Node *x);
     void rotateRight(Node *y);
     void fixInsert(Node *k);
+    void transplant(Node *u, Node *v);
+    Node* minimum(Node *node) const;
+    void fixDelete(Node *x);
     void prefixSearchHelper(Node *node, const std::string& prefix, std::vector<Node*>& results, std::size_t limit) const;
     void destroy(Node *node);
     Node* cloneSubtree(Node *node, Node *parent, const RedBlackTree& source);
@@ -51,8 +55,10 @@ public:
     void swap(RedBlackTree& other) noexcept;
     void clear();
     std::size_t size() const;
+    bool empty() const { return size_ == 0; }
     bool validate() const;
     Node* insert(std::string key, std::string translation, std::string pos = "");
+    bool remove(const std::string& key);
     Node* search(std::string key) const;
     std::vector<Node*> prefixSearch(const std::string& prefix, std::size_t limit = static_cast<std::size_t>(-1)) const;
     bool isNil(Node* node) const;

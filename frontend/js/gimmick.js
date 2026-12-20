@@ -3,17 +3,37 @@
   let generation = 0;
   const video = document.getElementById("g-video");
   const audio = document.getElementById("g-audio");
+  if (!video || !audio) return;
 
   function stopAudio() {
     audio.pause();
-    audio.currentTime = 0;
+    try {
+      audio.currentTime = 0;
+    } catch (error) {
+      /* audio belum punya sumber */
+    }
     audio.hidden = true;
   }
 
   function stopVideo() {
     video.pause();
-    video.currentTime = 0;
+    try {
+      video.currentTime = 0;
+    } catch (error) {
+      /* video belum punya sumber */
+    }
     video.muted = false;
+  }
+
+  async function playSafely(media, label, run) {
+    try {
+      await media.play();
+    } catch (error) {
+      // Browser bisa menolak autoplay; kontrol media tetap terlihat.
+      if (error.name !== "NotAllowedError" && run === generation) {
+        console.error(`Gagal memutar ${label}:`, error);
+      }
+    }
   }
 
   document.addEventListener("kamus:entry", async (event) => {
@@ -22,6 +42,7 @@
     const foto = gimmick && (gimmick.foto || gimmick.url_foto);
     const videoUrl = gimmick && (gimmick.video || gimmick.url_video);
     const audioUrl = gimmick && (gimmick.audio || gimmick.url_audio);
+
     if (!foto && !videoUrl) {
       generation++;
       stopAudio();
@@ -33,35 +54,44 @@
     const run = ++generation;
     stopAudio();
     stopVideo();
+
     if (audioUrl) {
       audio.src = audioUrl;
       audio.hidden = false;
       audio.load();
     }
 
+    let shown = false;
     try {
-      const shown = await window.UI.openGimmick({
+      shown = await window.UI.openGimmick({
         foto,
         video: videoUrl,
         keterangan: gimmick.keterangan || gimmick.deskripsi || entry.key,
       });
-      if (!shown || run !== generation) {
+    } catch (error) {
+      if (run === generation) {
+        console.error("Gagal memuat media gimmick:", error);
         stopAudio();
         stopVideo();
-        return;
       }
-      if (videoUrl) {
-        // Play the video silently so the separate WAV stays in sync as audio.
-        video.muted = true;
-        await video.play();
-      }
-      if (audioUrl) await audio.play();
-    } catch (error) {
-      // Browser may reject autoplay; visible media controls remain available.
-      if (error.name !== "NotAllowedError") {
-        console.error("Gagal memuat media gimmick:", error);
-      }
+      return;
     }
+
+    // Jika sudah ada pencarian baru atau modal ditutup, jangan ganggu media baru.
+    if (run !== generation) return;
+    if (!shown) {
+      stopAudio();
+      stopVideo();
+      return;
+    }
+
+    if (videoUrl) {
+      // Video diputar tanpa suara; audio WAV terpisah menjadi sumber suara.
+      video.muted = true;
+      await playSafely(video, "video", run);
+    }
+    if (run !== generation) return;
+    if (audioUrl) await playSafely(audio, "audio", run);
   });
 
   document.addEventListener("kamus:gimmick-close", () => {

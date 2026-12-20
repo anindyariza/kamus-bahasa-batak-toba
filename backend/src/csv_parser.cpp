@@ -129,7 +129,10 @@ std::vector<DictionaryEntry> CSVParser::parse(const std::string& filename, std::
             error = "Format kutip CSV tidak valid pada record di sekitar baris " + std::to_string(rowNumber);
             return {};
         }
-        if (record.empty()) continue;
+        if (trim(record).empty()) {
+            record.clear();
+            continue;
+        }
         if (fields.size() != 6) {
             error = "Jumlah kolom CSV salah pada record di sekitar baris " + std::to_string(rowNumber) +
                     ": diharapkan 6, ditemukan " + std::to_string(fields.size());

@@ -3,7 +3,7 @@
 #include <iostream>
 #include <utility>
 
-RedBlackTree::RedBlackTree() {
+RedBlackTree::RedBlackTree() : root(nullptr), nil(nullptr), size_(0) {
     nil = new Node("", "", "");
     nil->color = BLACK;
     nil->left = nil->right = nil->parent = nil;
@@ -26,27 +26,19 @@ void RedBlackTree::clear() {
     destroy(root);
     root = nil;
     nil->parent = nil;
+    size_ = 0;
 }
 
 std::size_t RedBlackTree::size() const {
-    std::size_t count = 0;
-    std::vector<const Node*> pending;
-    if (root != nil) pending.push_back(root);
-    while (!pending.empty()) {
-        const Node* node = pending.back();
-        pending.pop_back();
-        ++count;
-        if (node->left != nil) pending.push_back(node->left);
-        if (node->right != nil) pending.push_back(node->right);
-    }
-    return count;
+    return size_;
 }
 
 bool RedBlackTree::validate() const {
     if (!nil || nil->color != BLACK || nil->left != nil || nil->right != nil) return false;
-    if (root == nil) return true;
+    if (root == nil) return size_ == 0;
     if (root->parent != nil || root->color != BLACK) return false;
 
+    std::size_t count = 0;
     std::function<bool(const Node*, const Node*, const std::string*, const std::string*, int, int&)> check;
     check = [&](const Node* node, const Node* parent, const std::string* lower,
                 const std::string* upper, int blackCount, int& expectedBlackCount) {
@@ -56,6 +48,7 @@ bool RedBlackTree::validate() const {
             return blackCount == expectedBlackCount;
         }
         if (!node || node->parent != parent) return false;
+        ++count;
         if ((lower && node->key <= *lower) || (upper && node->key >= *upper)) return false;
         if (node->color != RED && node->color != BLACK) return false;
         if (node->color == RED && (node->left->color == RED || node->right->color == RED)) return false;
@@ -64,7 +57,7 @@ bool RedBlackTree::validate() const {
                check(node->right, node, &node->key, upper, blackCount, expectedBlackCount);
     };
     int expectedBlackCount = -1;
-    return check(root, nil, nullptr, nullptr, 0, expectedBlackCount);
+    return check(root, nil, nullptr, nullptr, 0, expectedBlackCount) && count == size_;
 }
 
 Node* RedBlackTree::cloneSubtree(Node *node, Node *parent, const RedBlackTree& source) {
@@ -88,6 +81,7 @@ Node* RedBlackTree::cloneSubtree(Node *node, Node *parent, const RedBlackTree& s
 
 RedBlackTree::RedBlackTree(const RedBlackTree& other) : RedBlackTree() {
     root = cloneSubtree(other.root, nil, other);
+    size_ = other.size_;
 }
 
 RedBlackTree& RedBlackTree::operator=(const RedBlackTree& other) {
@@ -101,21 +95,22 @@ RedBlackTree& RedBlackTree::operator=(const RedBlackTree& other) {
 void RedBlackTree::swap(RedBlackTree& other) noexcept {
     std::swap(root, other.root);
     std::swap(nil, other.nil);
+    std::swap(size_, other.size_);
 }
 
 RedBlackTree::RedBlackTree(RedBlackTree&& other) noexcept : RedBlackTree() {
-    std::swap(root, other.root);
-    std::swap(nil, other.nil);
+    swap(other);
 }
 
 RedBlackTree& RedBlackTree::operator=(RedBlackTree&& other) noexcept {
     if (this != &other) {
+        // Release this tree's nodes, then hand our old (still valid) sentinel
+        // to the moved-from tree so both objects keep separate sentinels.
         clear();
-        delete nil;
-        root = other.root;
-        nil = other.nil;
+        swap(other);
         other.root = other.nil;
         other.nil->parent = other.nil;
+        other.size_ = 0;
     }
     return *this;
 }
@@ -236,7 +231,120 @@ Node* RedBlackTree::insert(std::string key, std::string translation, std::string
     } else if (node->parent->parent != nil) {
         fixInsert(node);
     }
+    ++size_;
     return node;
+}
+
+void RedBlackTree::transplant(Node *u, Node *v) {
+    if (u->parent == nil) {
+        root = v;
+    } else if (u == u->parent->left) {
+        u->parent->left = v;
+    } else {
+        u->parent->right = v;
+    }
+    v->parent = u->parent;
+}
+
+Node* RedBlackTree::minimum(Node *node) const {
+    while (node->left != nil) {
+        node = node->left;
+    }
+    return node;
+}
+
+void RedBlackTree::fixDelete(Node *x) {
+    while (x != root && x->color == BLACK) {
+        if (x == x->parent->left) {
+            Node *w = x->parent->right;
+            if (w->color == RED) {
+                w->color = BLACK;
+                x->parent->color = RED;
+                rotateLeft(x->parent);
+                w = x->parent->right;
+            }
+            if (w->left->color == BLACK && w->right->color == BLACK) {
+                w->color = RED;
+                x = x->parent;
+            } else {
+                if (w->right->color == BLACK) {
+                    w->left->color = BLACK;
+                    w->color = RED;
+                    rotateRight(w);
+                    w = x->parent->right;
+                }
+                w->color = x->parent->color;
+                x->parent->color = BLACK;
+                w->right->color = BLACK;
+                rotateLeft(x->parent);
+                x = root;
+            }
+        } else {
+            Node *w = x->parent->left;
+            if (w->color == RED) {
+                w->color = BLACK;
+                x->parent->color = RED;
+                rotateRight(x->parent);
+                w = x->parent->left;
+            }
+            if (w->right->color == BLACK && w->left->color == BLACK) {
+                w->color = RED;
+                x = x->parent;
+            } else {
+                if (w->left->color == BLACK) {
+                    w->right->color = BLACK;
+                    w->color = RED;
+                    rotateLeft(w);
+                    w = x->parent->left;
+                }
+                w->color = x->parent->color;
+                x->parent->color = BLACK;
+                w->left->color = BLACK;
+                rotateRight(x->parent);
+                x = root;
+            }
+        }
+    }
+    x->color = BLACK;
+}
+
+bool RedBlackTree::remove(const std::string& key) {
+    Node *z = search(key);
+    if (z == nil) return false;
+
+    Node *y = z;
+    Node *x = nil;
+    Color yOriginalColor = y->color;
+
+    if (z->left == nil) {
+        x = z->right;
+        transplant(z, z->right);
+    } else if (z->right == nil) {
+        x = z->left;
+        transplant(z, z->left);
+    } else {
+        y = minimum(z->right);
+        yOriginalColor = y->color;
+        x = y->right;
+        if (y->parent == z) {
+            x->parent = y;
+        } else {
+            transplant(y, y->right);
+            y->right = z->right;
+            y->right->parent = y;
+        }
+        transplant(z, y);
+        y->left = z->left;
+        y->left->parent = y;
+        y->color = z->color;
+    }
+
+    delete z;
+    --size_;
+    if (yOriginalColor == BLACK) {
+        fixDelete(x);
+    }
+    return true;
 }
 
 Node* RedBlackTree::search(std::string key) const {
