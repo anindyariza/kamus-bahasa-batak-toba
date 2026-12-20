@@ -27,7 +27,10 @@ Aplikasi kamus digital dua arah berbasis web dengan performa tinggi menggunakan 
 ```text
 kamus-bahasa-batak-toba/
 ├── CMakeLists.txt      # Build library core, server, dan tes
+├── vercel.json         # Konfigurasi static output dan fungsi Vercel
 ├── data/               # Dataset CSV kamus
+├── api/                # Vercel Functions untuk endpoint /api/*
+├── serverless/         # Adapter logika kamus untuk Vercel
 ├── backend/
 │   ├── include/        # Header RBT dan kamus
 │   ├── src/            # Implementasi RBT, kamus, parser CSV, dan server
@@ -54,6 +57,16 @@ cmake --build build --config Release
 ```
 
 Server default berjalan di `http://127.0.0.1:8080` dan menyajikan folder `frontend/`. Untuk generator, opsi build, environment variable, serta dokumentasi API lengkap, lihat [backend/README.md](backend/README.md).
+
+## Deploy ke Vercel
+
+Repositori ini siap dideploy ke Vercel tanpa konfigurasi dashboard tambahan:
+
+- `vercel.json` menyajikan isi `frontend/` sebagai root situs dan mengatur header keamanan, CSP, serta cache yang sama dengan server C++.
+- Fungsi serverless di `api/` memakai logika adapter di `serverless/` dengan dataset CSV yang sama, sehingga endpoint `/api/health`, `/api/stats`, `/api/search`, `/api/suggest`, dan `/api/random` berjalan di domain Vercel.
+- Dataset disertakan ke bundle fungsi lewat `functions.includeFiles`; tidak perlu environment variable atau langkah build tambahan.
+
+Push ke branch `main` memicu deploy otomatis. Backend C++ tetap menjadi implementasi referensi untuk pengembangan lokal.
 
 ## Tes
 
